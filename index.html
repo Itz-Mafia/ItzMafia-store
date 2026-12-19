@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITZMAFIA — Official Merch & Curated Finds</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --surface: #141419;
+      --surface-2: #1c1c24;
+      --border: #262632;
+      --text: #f3f3f7;
+      --muted: #9a9aa8;
+      --accent: #ff5e1a;
+      --accent-hover: #ff7438;
+      --green: #4ade80;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    a { color: inherit; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 11, 14, 0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 1.2px; font-size: 16px; text-decoration: none; }
+    .brand img { width: 32px; height: 32px; object-fit: contain; filter: invert(1); }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 12px; transition: 0.15s;
+    }
+    .tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    .hero { max-width: 1100px; width: 100%; margin: 20px auto 0; padding: 0 18px; }
+    .hero-box {
+      background: linear-gradient(135deg, #16161d 0%, #101015 60%, rgba(255,94,26,0.12) 100%);
+      border: 1px solid var(--border); border-radius: 18px; padding: 22px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .hero h1 { font-size: clamp(22px, 4vw, 30px); font-weight: 900; letter-spacing: 0.5px; }
+    .hero p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+    .socials { display: flex; gap: 10px; flex-wrap: wrap; }
+    .social-btn {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    }
+    .social-btn:hover { border-color: var(--accent); }
+
+    main { max-width: 1100px; width: 100%; margin: 0 auto; padding: 22px 18px 60px; flex: 1; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .search-input {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 14px; border-radius: 10px; font-size: 14px; width: 100%; max-width: 280px;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); border-color: #3a3a4a; }
+    .card-img-wrap { position: relative; aspect-ratio: 4/5; background: var(--surface-2); cursor: pointer; overflow: hidden; }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge {
+      position: absolute; top: 10px; left: 10px; background: rgba(11,11,14,0.85);
+      border: 1px solid var(--border); color: var(--accent); font-size: 11px; font-weight: 800;
+      padding: 4px 8px; border-radius: 6px; text-transform: uppercase;
+    }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .title { font-size: 15px; font-weight: 800; line-height: 1.3; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; }
+    .price { font-size: 18px; font-weight: 900; }
+    .mrp { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+
+    .btn {
+      margin-top: auto; width: 100%; padding: 11px 14px; border: none; border-radius: 10px;
+      background: var(--accent); color: #fff; font-weight: 800; cursor: pointer;
+      text-align: center; text-decoration: none; font-size: 14px; transition: 0.15s; display: inline-block;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn.secondary:hover { border-color: var(--muted); }
+    .hidden { display: none !important; }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; padding: 20px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+    .modal-head h2 { font-size: 18px; font-weight: 900; }
+    .icon-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-weight: 800;
+    }
+
+    .gallery-main { width: 100%; aspect-ratio: 4/4; object-fit: cover; border-radius: 12px; background: var(--surface-2); }
+    .thumbs { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; }
+    .thumbs img {
+      width: 60px; height: 60px; object-fit: cover; border-radius: 8px;
+      border: 2px solid transparent; cursor: pointer; background: var(--surface-2);
+    }
+    .thumbs img.active { border-color: var(--accent); }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .pill {
+      padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); cursor: pointer; font-weight: 700; font-size: 13px;
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .size-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+    .size-table th, .size-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; }
+    .size-table th { background: var(--surface-2); color: var(--muted); }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field input {
+      width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px;
+    }
+    .field input:focus { outline: none; border-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .promo-row { display: flex; gap: 8px; }
+    .promo-row input { flex: 1; text-transform: uppercase; }
+    .promo-row button { width: auto; padding: 0 16px; }
+    .summary-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; margin: 12px 0; font-size: 13px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .summary-line { display: flex; justify-content: space-between; gap: 10px; }
+    .summary-total { font-size: 16px; font-weight: 900; border-top: 1px solid var(--border); padding-top: 6px; margin-top: 2px; }
+    .status { margin-top: 10px; font-size: 13px; line-height: 1.4; min-height: 18px; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 24px 18px; text-align: center;
+      color: var(--muted); font-size: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .footer-links { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .footer-links button { background: none; border: none; color: var(--text); cursor: pointer; font-size: 12px; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#">
+      <img src="/logo.png" alt="ITZMAFIA Logo" onerror="this.style.display='none'" />
+      <span id="brand-name">ITZMAFIA</span>
+    </a>
+    <div class="tabs">
+      <button class="tab active" id="tab-merch" onclick="switchTab('merch')">My Merch</button>
+      <button class="tab" id="tab-meesho" onclick="switchTab('meesho')">Meesho Finds</button>
+      <button class="tab" onclick="openTrack()">Track Order</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-box">
+      <div>
+        <h1 id="hero-title">ITZMAFIA STORE</h1>
+        <p id="hero-tagline">Official Streetwear Drops & Curated Finds • Pan-India COD</p>
+      </div>
+      <div class="socials">
+        <a class="social-btn" id="link-x" target="_blank" rel="noopener noreferrer">𝕏 @itzmafiaok</a>
+        <a class="social-btn" id="link-tg" target="_blank" rel="noopener noreferrer">✈ Telegram Support</a>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section id="merch-section">
+      <div class="grid" id="merch-grid"></div>
+    </section>
+
+    <section id="meesho-section" class="hidden">
+      <div class="toolbar">
+        <div class="filters" id="meesho-filters"></div>
+        <input class="search-input" id="meesho-search" type="search" placeholder="Search Meesho finds..." oninput="renderMeesho()" />
+      </div>
+      <div class="grid" id="meesho-grid"></div>
+    </section>
+  </main>
+
+  <!-- Product Detail Drawer -->
+  <div id="detail-modal" class="modal-bg hidden" onclick="if(event.target===this) closeDetail()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="detail-title">Product</h2>
+        <div style="display:flex; gap:6px;">
+          <button class="icon-btn" title="Copy direct link" onclick="copyProductLink()">🔗</button>
+          <button class="icon-btn" onclick="closeDetail()">✕</button>
+        </div>
+      </div>
+      <img id="detail-main-img" class="gallery-main" alt="Product mockup" />
+      <div id="detail-thumbs" class="thumbs"></div>
+      <div class="price-row" style="margin-top:12px;">
+        <span class="price" id="detail-price"></span>
+        <span class="mrp" id="detail-mrp"></span>
+        <span style="font-size:12px; color:var(--green); font-weight:700;">COD Available</span>
+      </div>
+      <p id="detail-desc" style="color:var(--muted); font-size:13px; margin-top:8px; line-height:1.5;"></p>
+
+      <div id="color-wrap" style="margin-top:14px;">
+        <label style="font-size:12px; color:var(--muted); font-weight:700;">COLOR</label>
+        <div id="color-pills" class="pill-group"></div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label style="font-size:12px; color:var(--muted); font-weight:700;">SELECT SIZE</label>
+          <button type="button" style="background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;font-weight:700;" onclick="toggleSizeChart()">Size Chart (in)</button>
+        </div>
+        <div id="size-pills" class="pill-group"></div>
+        <div id="size-chart-wrap" class="hidden">
+          <table class="size-table">
+            <thead><tr><th>Size</th><th>Chest (in)</th><th>Length (in)</th></tr></thead>
+            <tbody id="size-chart-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <button class="btn" style="margin-top:18px;" onclick="proceedToCheckout()">Order Now (Cash on Delivery)</button>
+      <div class="status" id="detail-toast" style="color:var(--green); text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- COD Checkout Modal -->
+  <div id="checkout-modal" class="modal-bg hidden" onclick="if(event.target===this) closeCheckout()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Cash on Delivery Checkout</h2>
+        <button class="icon-btn" onclick="closeCheckout()">✕</button>
+      </div>
+      <form id="order-form">
+        <div class="summary-box">
+          <div class="summary-line"><span id="co-item-label"></span><span id="co-base-price"></span></div>
+          <div class="summary-line hidden" id="co-discount-row" style="color:var(--green);"><span>Promo Discount</span><span id="co-discount-val"></span></div>
+          <div class="summary-line"><span>COD Shipping</span><span id="co-shipping">FREE</span></div>
+          <div class="summary-line summary-total"><span>Total Payable on Delivery</span><span id="co-total"></span></div>
+        </div>
+
+        <div class="field">
+          <label>Promo Code (Optional)</label>
+          <div class="promo-row">
+            <input id="promo-input" placeholder="e.g. MAFIA10" />
+            <button type="button" class="btn secondary" onclick="applyPromo()">Apply</button>
+          </div>
+          <div id="promo-msg" style="font-size:12px; margin-top:4px;"></div>
+        </div>
+
+        <div class="row">
+          <div class="field"><label>First Name</label><input id="first_name" required /></div>
+          <div class="field"><label>Last Name</label><input id="last_name" required /></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Phone (10-digit WhatsApp)</label><input id="phone" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required /></div>
+          <div class="field"><label>Email</label><input id="email" type="email" required /></div>
+        </div>
+        <div class="field"><label>Full Address (House No, Street, Landmark)</label><input id="address1" required /></div>
+        <div class="row">
+          <div class="field">
+            <label>PIN Code (Auto-fills City/State)</label>
+            <input id="zip" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" oninput="lookupPin(this.value)" required />
+          </div>
+          <div class="field"><label>City</label><input id="city" required /></div>
+        </div>
+        <div class="field"><label>State</label><input id="province" required /></div>
+        <div id="pin-status" style="font-size:12px; color:var(--muted); margin-bottom:10px;"></div>
+
+        <div id="turnstile-box" style="margin: 10px 0;"></div>
+        <button type="submit" class="btn" id="submit-btn">Confirm COD Order</button>
+        <div class="status" id="order-status"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Track Order Modal -->
+  <div id="track-modal" class="modal-bg hidden" onclick="if(event.target===this) closeTrack()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Track Your Order</h2>
+        <button class="icon-btn" onclick="closeTrack()">✕</button>
+      </div>
+      <form id="track-form">
+        <div class="field">
+          <label>Order ID (e.g. IM1734642190)</label>
+          <input id="track-order-id" placeholder="IM..." required />
+        </div>
+        <div class="field">
+          <label>Phone Number (10 digits)</label>
+          <input id="track-phone" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required />
+        </div>
+        <button type="submit" class="btn" id="track-btn">Check Status</button>
+        <div class="status" id="track-result"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Policy Modal -->
+  <div id="policy-modal" class="modal-bg hidden" onclick="if(event.target===this) closePolicy()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="policy-title">Policy</h2>
+        <button class="icon-btn" onclick="closePolicy()">✕</button>
+      </div>
+      <div id="policy-body" style="color:var(--muted); font-size:13px; line-height:1.6;"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-links">
+      <button onclick="openPolicy('shipping')">Shipping & Dispatch</button>
+      <button onclick="openPolicy('returns')">Returns & Exchanges</button>
+      <button onclick="openPolicy('support')">Contact Support</button>
+    </div>
+    <div>© 2026 ITZMAFIA • Official merch printed & fulfilled via Qikink • Some links in Meesho Finds are affiliate links.</div>
+  </footer>
+
+  <script src="/products.js"></script>
+  <script>
+    const cfg = window.STORE_CONFIG;
+    const { merch, meesho } = window.STORE_DATA;
+
+    document.getElementById("brand-name").textContent = cfg.brandName;
+    document.getElementById("hero-title").textContent = `${cfg.brandName} STORE`;
+    document.getElementById("hero-tagline").textContent = `${cfg.tagline} • Pan-India COD`;
+    document.getElementById("link-x").href = cfg.socials.x;
+    document.getElementById("link-tg").href = cfg.socials.telegram;
+
+    let activeCategory = "All";
+    let selectedProduct = null;
+    let selectedColor = "";
+    let selectedSize = "";
+    let appliedPromo = null;
+    let turnstileWidgetId = null;
+
+    function switchTab(tab) {
+      document.getElementById("tab-merch").classList.toggle("active", tab === "merch");
+      document.getElementById("tab-meesho").classList.toggle("active", tab === "meesho");
+      document.getElementById("merch-section").classList.toggle("hidden", tab !== "merch");
+      document.getElementById("meesho-section").classList.toggle("hidden", tab !== "meesho");
+    }
+
+    document.getElementById("merch-grid").innerHTML = merch.map(p => `
+      <div class="card">
+        <div class="card-img-wrap" onclick="openDetail('${p.id}')">
+          <span class="badge">${p.tag}</span>
+          <img src="${p.images[0]}" alt="${p.name}" onerror="this.src='https://placehold.co/600x750/141419/eaeaf2?text=${encodeURIComponent(p.name)}'" />
+        </div>
+        <div class="card-body">
+          <div class="title">${p.name}</div>
+          <div class="price-row">
+            <span class="price">₹${p.price}</span>
+            ${p.mrp ? `<span class="mrp">₹${p.mrp}</span>` : ""}
+          </div>
+          <button class="btn" onclick="openDetail('${p.id}')">View & Order (COD)</button>
+        </div>
+      </div>
+    `).join("");
+
+    const categories = ["All", ...new Set(meesho.map(m => m.category))];
+    function setCategory(cat) { activeCategory = cat; renderMeesho(); }
+    function renderMeesho() {
+      const q = (document.getElementById("meesho-search").value || "").toLowerCase().trim();
+      document.getElementById("meesho-filters").innerHTML = categories.map(c =>
+        `<button class="tab ${c === activeCategory ? "active" : ""}" onclick="setCategory('${c}')">${c}</button>`
+      ).join("");
+      const list = meesho.filter(m =>
+        (activeCategory === "All" || m.category === activeCategory) &&
+        (!q || m.name.toLowerCase().includes(q) || m.category.toLowerCase().includes(q))
+      );
+      document.getElementById("meesho-grid").innerHTML = list.length ? list.map(m => `
+        <div class="card">
+          <div class="card-img-wrap">
+            <span class="badge">${m.category}</span>
+            <img src="${m.image}" alt="${m.name}" />
+          </div>
+          <div class="card-body">
+            <div class="title">${m.name}</div>
+            <div class="price-row"><span class="price">₹${m.price}</span></div>
+            <a class="btn secondary" href="${m.url}" target="_blank" rel="noopener noreferrer">View on Meesho ↗</a>
+          </div>
+        </div>
+      `).join("") : `<p style="color:var(--muted);">No matching Meesho finds.</p>`;
+    }
+    renderMeesho();
+
+    function openDetail(id) {
+      const p = merch.find(x => x.id === id);
+      if (!p) return;
+      selectedProduct = p;
+      const colors = Object.keys(p.variants);
+      selectedColor = colors[0];
+      selectedSize = Object.keys(p.variants[selectedColor])[0];
+      history.replaceState(null, "", `#${p.id}`);
+
+      document.getElementById("detail-title").textContent = p.name;
+      document.getElementById("detail-price").textContent = `₹${p.price}`;
+      document.getElementById("detail-mrp").textContent = p.mrp ? `₹${p.mrp}` : "";
+      document.getElementById("detail-desc").textContent = p.description;
+      document.getElementById("detail-toast").textContent = "";
+      document.getElementById("size-chart-wrap").classList.add("hidden");
+
+      const mainImg = document.getElementById("detail-main-img");
+      mainImg.src = p.images[0];
+      mainImg.onerror = () => { mainImg.src = `https://placehold.co/600x600/141419/eaeaf2?text=${encodeURIComponent(p.name)}`; };
+
+      document.getElementById("detail-thumbs").innerHTML = p.images.length > 1
+        ? p.images.map((src, i) => `<img src="${src}" class="${i === 0 ? "active" : ""}" onclick="pickThumb(this, '${src}')" />`).join("")
+        : "";
+
+      document.getElementById("size-chart-body").innerHTML = p.sizeChart.map(r =>
+        `<tr><td>${r.size}</td><td>${r.chest}"</td><td>${r.length}"</td></tr>`
+      ).join("");
+
+      document.getElementById("color-wrap").classList.toggle("hidden", colors.length <= 1);
+      renderVariantPills();
+      document.getElementById("detail-modal").classList.remove("hidden");
+    }
+
+    function pickThumb(el, src) {
+      document.getElementById("detail-main-img").src = src;
+      document.querySelectorAll("#detail-thumbs img").forEach(i => i.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function renderVariantPills() {
+      const colors = Object.keys(selectedProduct.variants);
+      document.getElementById("color-pills").innerHTML = colors.map(c =>
+        `<button type="button" class="pill ${c === selectedColor ? "active" : ""}" onclick="pickColor('${c}')">${c}</button>`
+      ).join("");
+      const sizes = Object.keys(selectedProduct.variants[selectedColor]);
+      if (!sizes.includes(selectedSize)) selectedSize = sizes[0];
+      document.getElementById("size-pills").innerHTML = sizes.map(s =>
+        `<button type="button" class="pill ${s === selectedSize ? "active" : ""}" onclick="pickSize('${s}')">${s}</button>`
+      ).join("");
+    }
+
+    function pickColor(c) { selectedColor = c; renderVariantPills(); }
+    function pickSize(s) { selectedSize = s; renderVariantPills(); }
+    function toggleSizeChart() { document.getElementById("size-chart-wrap").classList.toggle("hidden"); }
+    function closeDetail() { document.getElementById("detail-modal").classList.add("hidden"); }
+
+    function copyProductLink() {
+      const url = `${location.origin}/#${selectedProduct.id}`;
+      navigator.clipboard?.writeText(url);
+      document.getElementById("detail-toast").textContent = "Direct product link copied!";
+    }
+
+    function proceedToCheckout() {
+      closeDetail();
+      appliedPromo = null;
+      document.getElementById("promo-input").value = "";
+      document.getElementById("promo-msg").textContent = "";
+      document.getElementById("order-status").textContent = "";
+      updateSummary();
+      document.getElementById("checkout-modal").classList.remove("hidden");
+
+      const box = document.getElementById("turnstile-box");
+      if (window.turnstile && cfg.turnstileSiteKey && cfg.turnstileSiteKey !== "YOUR_TURNSTILE_SITE_KEY") {
+        box.innerHTML = "";
+        turnstileWidgetId = turnstile.render(box, { sitekey: cfg.turnstileSiteKey, theme: "dark" });
+      }
+    }
+
+    function closeCheckout() { document.getElementById("checkout-modal").classList.add("hidden"); }
+
+    function applyPromo() {
+      const code = document.getElementById("promo-input").value.trim().toUpperCase();
+      const msg = document.getElementById("promo-msg");
+      if (cfg.promoCodes[code]) {
+        appliedPromo = { code, ...cfg.promoCodes[code] };
+        msg.style.color = "var(--green)";
+        msg.textContent = `Applied ${code} (${appliedPromo.label})`;
+      } else {
+        appliedPromo = null;
+        msg.style.color = "var(--red)";
+        msg.textContent = "Invalid promo code";
+      }
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const base = selectedProduct.price;
+      let discount = 0;
+      if (appliedPromo) {
+        discount = appliedPromo.type === "percent" ? Math.round(base * appliedPromo.value / 100) : appliedPromo.value;
+      }
+      const total = Math.max(1, base - discount + cfg.codFee);
+      document.getElementById("co-item-label").textContent = `${selectedProduct.name} (${selectedColor}, ${selectedSize})`;
+      document.getElementById("co-base-price").textContent = `₹${base}`;
+      document.getElementById("co-discount-row").classList.toggle("hidden", discount === 0);
+      document.getElementById("co-discount-val").textContent = `-₹${discount}`;
+      document.getElementById("co-shipping").textContent = cfg.codFee ? `₹${cfg.codFee}` : "FREE";
+      document.getElementById("co-total").textContent = `₹${total}`;
+    }
+
+    async function lookupPin(pin) {
+      const st = document.getElementById("pin-status");
+      if (!/^[0-9]{6}$/.test(pin)) { st.textContent = ""; return; }
+      st.style.color = "var(--muted)";
+      st.textContent = "Checking PIN code...";
+      try {
+        const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+        const data = await res.json();
+        const office = data?.[0]?.PostOffice?.[0];
+        if (office) {
+          document.getElementById("city").value = office.District;
+          document.getElementById("province").value = office.State;
+          st.style.color = "var(--green)";
+          st.textContent = `Serviceable: ${office.District}, ${office.State}`;
+        } else {
+          st.style.color = "var(--red)";
+          st.textContent = "PIN code not found — please check again.";
+        }
+      } catch {
+        st.textContent = "";
+      }
+    }
+
+    document.getElementById("order-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submit-btn");
+      const status = document.getElementById("order-status");
+      const sku = selectedProduct.variants[selectedColor][selectedSize];
+      const turnstileToken = window.turnstile && turnstileWidgetId !== null ? turnstile.getResponse(turnstileWidgetId) : "";
+
+      btn.disabled = true;
+      status.style.color = "var(--muted)";
+      status.textContent = "Confirming your COD order...";
+
+      const payload = {
+        productId: selectedProduct.id,
+        color: selectedColor,
+        size: selectedSize,
+        sku,
+        promoCode: appliedPromo ? appliedPromo.code : "",
+        turnstileToken,
+        first_name: document.getElementById("first_name").value.trim(),
+        last_name: document.getElementById("last_name").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        address1: document.getElementById("address1").value.trim(),
+        city: document.getElementById("city").value.trim(),
+        zip: document.getElementById("zip").value.trim(),
+        province: document.getElementById("province").value.trim()
+      };
+
+      try {
+        const res = await fetch("/api/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Order failed");
+        status.style.color = "var(--green)";
+        status.textContent = `Order confirmed! Order ID: ${data.order_number}. We'll ping you on WhatsApp before dispatch.`;
+        e.target.reset();
+        if (window.turnstile && turnstileWidgetId !== null) turnstile.reset(turnstileWidgetId);
+      } catch (err) {
+        status.style.color = "var(--red)";
+        status.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function openTrack() {
+      document.getElementById("track-result").innerHTML = "";
+      document.getElementById("track-modal").classList.remove("hidden");
+    }
+    function closeTrack() { document.getElementById("track-modal").classList.add("hidden"); }
+
+    document.getElementById("track-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("track-btn");
+      const out = document.getElementById("track-result");
+      btn.disabled = true;
+      out.style.color = "var(--muted)";
+      out.textContent = "Checking live order status...";
+
+      try {
+        const res = await fetch("/api/track", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            order_number: document.getElementById("track-order-id").value.trim(),
+            phone: document.getElementById("track-phone").value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Order not found");
+
+        out.style.color = "var(--text)";
+        out.innerHTML = `
+          <div class="summary-box" style="margin-top:12px;">
+            <div class="summary-line"><span>Order ID</span><strong>${data.order_number}</strong></div>
+            <div class="summary-line"><span>Status</span><strong style="color:var(--green);">${data.status}</strong></div>
+            ${data.courier ? `<div class="summary-line"><span>Courier</span><span>${data.courier}</span></div>` : ""}
+            ${data.awb ? `<div class="summary-line"><span>AWB / Tracking #</span><code>${data.awb}</code></div>` : ""}
+            ${data.tracking_link ? `<a class="btn" style="margin-top:8px;" href="${data.tracking_link}" target="_blank" rel="noopener noreferrer">Open Live Courier Tracking ↗</a>` : `<span style="color:var(--muted);font-size:12px;">Tracking link appears automatically once Qikink dispatches your parcel.</span>`}
+          </div>
+        `;
+      } catch (err) {
+        out.style.color = "var(--red)";
+        out.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    const POLICIES = {
+      shipping: {
+        title: "Shipping & Dispatch",
+        body: "All official ITZMAFIA merch is printed on demand via Qikink. Standard prints typically dispatch in 2–4 working days (all-over print items can take slightly longer), followed by 3–6 days of pan-India courier delivery."
+      },
+      returns: {
+        title: "Returns & Exchanges",
+        body: "Because every piece is custom printed to order, please check the Size Chart carefully before ordering. We offer free replacements for damaged, misprinted, or wrong items—message us on Telegram within 48 hours of delivery with an unboxing photo."
+      },
+      support: {
+        title: "Contact Support",
+        body: `Need help with an order or sizing? Reach us directly on Telegram at <a href="${cfg.socials.telegram}" target="_blank" style="color:var(--accent);">t.me/itzmafiaok</a> or X at <a href="${cfg.socials.x}" target="_blank" style="color:var(--accent);">x.com/itzmafiaok</a>.`
+      }
+    };
+    function openPolicy(key) {
+      document.getElementById("policy-title").textContent = POLICIES[key].title;
+      document.getElementById("policy-body").innerHTML = POLICIES[key].body;
+      document.getElementById("policy-modal").classList.remove("hidden");
+    }
+    function closePolicy() { document.getElementById("policy-modal").classList.add("hidden"); }
+
+    window.addEventListener("load", () => {
+      const hashId = location.hash.replace("#", "");
+      if (hashId && merch.some(p => p.id === hashId)) openDetail(hashId);
+    });
+  </script>
+</body>
+</html>
