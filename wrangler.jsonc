@@ -1,7 +1,7 @@
 {
-  "name": "itzmafia-store",
+  "name": "itzmafia-store1",
   "main": "worker.js",
-  "compatibility_date": "2026-12-20",
+  "compatibility_date": "2026-12-19",
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
